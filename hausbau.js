@@ -322,8 +322,9 @@
       let payment = interest;
       let principal = 0;
       if (repaying) {
-        // Die im Monat gebuchte Rate gilt, sonst die zuletzt bekannte.
-        payment = Math.min(paid.has(month) ? paid.get(month) : monthlyRate, round2(balance + interest));
+        // Die im Monat gebuchte Rate gilt, sonst die zuletzt bekannte (auch eine gebuchte).
+        if (paid.has(month)) monthlyRate = paid.get(month);
+        payment = Math.min(monthlyRate, round2(balance + interest));
         principal = round2(payment - interest);
       }
       balance = round2(balance - principal - extraRepayment);
@@ -632,40 +633,42 @@
             <thead><tr><th>Datum</th><th>Zahlung</th><th>Gewerk · Firma</th><th>Aufteilung</th><th class="num">Betrag</th><th class="num">Maximilian</th><th class="num">Ingrid</th><th>Bezahlt von</th><th>Aktion</th></tr></thead>
             <tbody></tbody></table></div>
         </section>
-        <dialog class="hb-dialog" id="hbExpenseDialog" aria-labelledby="hbExpenseMode">
-          <form class="form-grid compact-form" data-entity="expense" id="hbExpenseForm">
-            <div class="full hb-dialog-head">
-              <h2 id="hbExpenseMode">Neue Zahlung</h2>
-              <button type="button" class="btn btn-ghost btn-xs js-hb-close" aria-label="Schließen">✕</button>
-            </div>
-            <input type="hidden" name="id" />
-            <input type="hidden" name="unit" id="hbExpenseUnit" value="shared" />
-            <input type="hidden" name="status" value="bezahlt" />
-            ${field("Auftrag", `<select name="main_category" id="hbExpenseMain" required></select>`, "full")}
-            ${field("Firma / Instanz", `<input type="text" name="sub_category" id="hbExpenseSub" list="hbFirmList" required autocomplete="off" placeholder="z. B. Gemeinde, Baumeister-Firma" />`)}
-            ${field("Datum", `<input type="date" name="date" required />`)}
-            ${field("Was wurde bezahlt", `<input type="text" name="title" required placeholder="z. B. 2. Teilrechnung" />`)}
-            ${field("Betrag (€)", `<input type="number" name="amount" step="0.01" min="0" required />`)}
-            ${field("Bezahlt von", `<select name="paid_by" id="hbExpensePaidBy">${options(PEOPLE, "max")}</select>`)}
-            ${field("Aufteilung", `<select name="allocation_key" id="hbExpenseKey"></select>`)}
-            <label id="hbShareField" hidden>Anteil Maximilian (%)<input type="number" name="share_max" id="hbExpenseShare" min="0" max="100" step="any" /></label>
-            ${field("Steuerbonus", `<select name="tax_bonus" id="hbExpenseTax">${options(TAX_BONUS, "keine")}</select>`)}
-            <p class="field-help full" id="hbExpenseSollHint"></p>
-            <details class="full hb-more">
-              <summary>Rechnungsnummer und Notiz</summary>
-              <div class="form-grid compact-form">
-                ${field("Rechnungsnummer", `<input type="text" name="invoice_no" />`)}
-                ${field("Notiz", `<input type="text" name="note" />`)}
-              </div>
-            </details>
-            <datalist id="hbFirmList"></datalist>
-            <div class="full actions-row">
-              <button class="btn btn-primary" type="submit">Zahlung speichern</button>
-              <button class="btn btn-ghost js-hb-close" type="button">Abbrechen</button>
-            </div>
-          </form>
-        </dialog>
       </div>
+
+      <!-- Outside the tabs: inside a hidden tab the dialog opens invisibly and blocks the page. -->
+      <dialog class="hb-dialog" id="hbExpenseDialog" aria-labelledby="hbExpenseMode">
+        <form class="form-grid compact-form" data-entity="expense" id="hbExpenseForm">
+          <div class="full hb-dialog-head">
+            <h2 id="hbExpenseMode">Neue Zahlung</h2>
+            <button type="button" class="btn btn-ghost btn-xs js-hb-close" aria-label="Schließen">✕</button>
+          </div>
+          <input type="hidden" name="id" />
+          <input type="hidden" name="unit" id="hbExpenseUnit" value="shared" />
+          <input type="hidden" name="status" value="bezahlt" />
+          ${field("Auftrag", `<select name="main_category" id="hbExpenseMain" required></select>`, "full")}
+          ${field("Firma / Instanz", `<input type="text" name="sub_category" id="hbExpenseSub" list="hbFirmList" required autocomplete="off" placeholder="z. B. Gemeinde, Baumeister-Firma" />`)}
+          ${field("Datum", `<input type="date" name="date" required />`)}
+          ${field("Was wurde bezahlt", `<input type="text" name="title" required placeholder="z. B. 2. Teilrechnung" />`)}
+          ${field("Betrag (€)", `<input type="number" name="amount" step="0.01" min="0" required />`)}
+          ${field("Bezahlt von", `<select name="paid_by" id="hbExpensePaidBy">${options(PEOPLE, "max")}</select>`)}
+          ${field("Aufteilung", `<select name="allocation_key" id="hbExpenseKey"></select>`)}
+          <label id="hbShareField" hidden>Anteil Maximilian (%)<input type="number" name="share_max" id="hbExpenseShare" min="0" max="100" step="any" /></label>
+          ${field("Steuerbonus", `<select name="tax_bonus" id="hbExpenseTax">${options(TAX_BONUS, "keine")}</select>`)}
+          <p class="field-help full" id="hbExpenseSollHint"></p>
+          <details class="full hb-more">
+            <summary>Rechnungsnummer und Notiz</summary>
+            <div class="form-grid compact-form">
+              ${field("Rechnungsnummer", `<input type="text" name="invoice_no" />`)}
+              ${field("Notiz", `<input type="text" name="note" />`)}
+            </div>
+          </details>
+          <datalist id="hbFirmList"></datalist>
+          <div class="full actions-row">
+            <button class="btn btn-primary" type="submit">Zahlung speichern</button>
+            <button class="btn btn-ghost js-hb-close" type="button">Abbrechen</button>
+          </div>
+        </form>
+      </dialog>
 
       <div class="hb-section" data-section="ingrid" hidden>
         <div class="hero-grid" id="hbIngridHero"></div>
